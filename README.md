@@ -19,6 +19,23 @@ for item in read_ndjson(chunks):
 
 JSON 和 CSV 语料使用 `TextRecord`。格式错误的 `CorpusError.offset` 是从 0 起算的字节位置。各入口的 `max_bytes` 默认为 65,536，按相应格式的行、帧或块边界检查预算。交错对话还受同时打开的对话数限制。迭代过程中遇到坏记录会抛错，先前产出的记录仍可使用。
 
+## 可恢复的 NDJSON 分片索引
+
+```python
+from corpus_contour.index_ingest import ingest_ndjson
+from corpus_contour.index_store import CorpusIndex
+
+with CorpusIndex('train.sqlite3') as index:
+    progress = ingest_ndjson(index, 'train-v1', 'train.ndjson', shards=8,
+                             batch_size=256, max_batches=1)
+    for shard, record in index.records('train-v1', shard=2):
+        print(shard, record.sample, record.offset)
+```
+
+删除 `max_batches` 并用同一来源 ID 再次运行即可导完文件。来源必须是不可变的普通文件。每次打开时用 SHA-256 校验已登记版本，每批提交前检查打开文件的元数据。分片数和行长度上限在首次登记后固定，事务同时提交记录与绝对字节游标。坏记录或重复样本回滚所在批次，其他进程抢先提交会触发 `ConcurrentImport`。按分片读出的记录仍按原始偏移排列。
+
+每次调用需要通读文件做版本校验，随后只解析游标之后所需的记录。解析工作内存受读取块大小、行长度和每批记录数限制，索引与已导入记录存于 SQLite。
+
 ## Linux
 
 在仓库根目录使用 Python 3.11.2 执行 `python3 -B -m unittest discover -s tests -v`。只用标准库。容器运行方式见下方。

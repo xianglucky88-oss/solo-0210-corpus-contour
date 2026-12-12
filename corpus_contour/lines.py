@@ -2,7 +2,7 @@
 from .limits import check_limit
 
 
-def byte_lines(chunks, max_bytes=65536):
+def line_frames(chunks, max_bytes=65536):
     pending = bytearray()
     start = 0
     for chunk in chunks:
@@ -15,9 +15,14 @@ def byte_lines(chunks, max_bytes=65536):
             if newline < 0:
                 break
             length = len(pending) + 1
-            yield start, bytes(pending.removesuffix(b'\r'))
+            yield start, start + length, bytes(pending.removesuffix(b'\r'))
             start += length
             pending.clear()
             cursor = newline + 1
     if pending:
-        yield start, bytes(pending)
+        yield start, start + len(pending), bytes(pending)
+
+
+def byte_lines(chunks, max_bytes=65536):
+    for start, _, payload in line_frames(chunks, max_bytes):
+        yield start, payload

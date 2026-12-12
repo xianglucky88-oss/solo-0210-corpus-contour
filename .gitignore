@@ -1,3 +1,45 @@
+# Local environment and developer settings
+.env
+.env.*
+*.local.env
+!.env.example
+!.env.sample
+!.env.template
+.envrc
+.direnv/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log
+
+# Build outputs and native extensions
+build/
+dist/
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.out
+*.dSYM/
+
+# Python cache, packaging, and test artifacts
 __pycache__/
 *.py[cod]
-.venv/
+*.egg-info/
+*.whl
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
